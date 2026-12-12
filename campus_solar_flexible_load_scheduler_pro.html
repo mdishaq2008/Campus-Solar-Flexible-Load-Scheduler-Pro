@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Solar & Flexible Load Scheduler Pro</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+        }
+        .dark input[type="range"]::-webkit-slider-runnable-track {
+            background: #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 9999px;
+            background: #0f172a;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            margin-top: -5px;
+            transition: transform 0.12s ease;
+        }
+        .dark input[type="range"]::-webkit-slider-thumb {
+            border-color: #0f172a;
+            background: #f8fafc;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+        .slider-amber::-webkit-slider-thumb { background: #f59e0b !important; }
+        .slider-emerald::-webkit-slider-thumb { background: #10b981 !important; }
+        .slider-violet::-webkit-slider-thumb { background: #7c3aed !important; }
+        .slider-sky::-webkit-slider-thumb { background: #0284c7 !important; }
+
+        /* Smooth Toast & Drawer */
+        #toast-container { transition: opacity 0.25s ease, transform 0.25s ease; }
+        .drawer-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Print Styles for Executive Report */
+        @media print {
+            body * { visibility: hidden; }
+            #print-report-modal, #print-report-modal * { visibility: visible; }
+            #print-report-modal {
+                position: absolute;
+                left: 0; top: 0; width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 border border-slate-700">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span id="toast-text">Action completed</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP HEADER & GLOBAL OPERATIONS BAR                                    -->
+    <!-- ===================================================================== -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <!-- Row 1: Brand, Campus Preset, Global Controls, Theme & Setup Drawer -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Campus Solar & Flexible Load Scheduler <span class="text-amber-500">Pro</span></h1>
+                                <span id="header-spec-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">500 kW PV • 1,200 kW Peak</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Multi-Objective Day-Ahead Forecasting, BESS & Flexible Load Orchestration</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Action Cluster -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- Quick Campus Preset Selector -->
+                    <select id="header-preset-select" onchange="applyCampusPreset(this.value)" class="text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="small">Small College (250 kW PV)</option>
+                        <option value="medium" selected>Mid-Sized Campus (500 kW PV)</option>
+                        <option value="large">Large Research Univ (1,500 kW PV)</option>
+                        <option value="custom">Custom Configuration</option>
+                    </select>
+
+                    <!-- Campus Setup Drawer Button -->
+                    <button onclick="openSetupDrawer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Campus Setup
+                    </button>
+
+                    <!-- Pin Baseline Snapshot Button -->
+                    <button id="btn-pin-snapshot" onclick="togglePinSnapshot()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <svg class="w-4 h-4 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                        <span id="btn-pin-text">Pin Snapshot</span>
+                    </button>
+
+                    <!-- Print / Executive Report -->
+                    <button onclick="openPrintReport()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span class="hidden sm:inline">Report</span>
+                    </button>
+
+                    <!-- Global Auto-Optimization Switch -->
+                    <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Auto:</span>
+                        <button id="btn-auto-toggle" onclick="toggleGlobalAutomation()" role="switch" aria-checked="true" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors bg-emerald-500">
+                            <span id="auto-toggle-knob" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition translate-x-4"></span>
+                        </button>
+                    </div>
+
+                    <!-- Light / Dark Mode Toggle -->
+                    <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Weather Presets, Strategy Selector, Risk Mode & Cloud Slider -->
+            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Weather Presets -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="setWeatherPreset('clear')" id="wp-clear" class="wp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all bg-amber-50 dark:bg-amber-500/20 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300">☀️ Clear (0%)</button>
+                    <button onclick="setWeatherPreset('partly')" id="wp-partly" class="wp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50">⛅ Partly (-20%)</button>
+                    <button onclick="setWeatherPreset('overcast')" id="wp-overcast" class="wp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50">☁️ Overcast (-40%)</button>
+                    <button onclick="setWeatherPreset('fog')" id="wp-fog" class="wp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50">🌫️ AM Fog / PM Sun</button>
+                    <button onclick="toggleSuddenCloudEvent()" id="btn-cloud-event" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40">⚡ Sudden Midday Cloud</button>
+                    <button onclick="toggleHourlyCloudPanel()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Hourly Profile ▾</button>
+                </div>
+
+                <!-- Right: Overall Cloud Slider + Strategy + P50/P10 -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Overall Cloud Attenuation Slider -->
+                    <div class="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 min-w-[210px]">
+                        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Cloud Drop:</span>
+                        <input id="cloud-slider" type="range" min="0" max="60" step="1" value="0" oninput="onCloudSliderChange(this.value)" class="w-24 slider-amber">
+                        <span id="cloud-slider-val" class="text-xs font-bold text-amber-600 dark:text-amber-400 w-8 text-right">0%</span>
+                    </div>
+
+                    <!-- Optimization Strategy Selector -->
+                    <select id="strategy-select" onchange="onStrategyChange(this.value)" class="text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="balanced">🎯 Strategy: Balanced Cost & Peak</option>
+                        <option value="solar">☀️ Strategy: Max Solar Self-Use</option>
+                        <option value="peak">📉 Strategy: Aggressive Peak Shaving</option>
+                        <option value="carbon">🌿 Strategy: Minimize Carbon (CO₂)</option>
+                    </select>
+
+                    <!-- Forecast Risk Mode P50 / P10 -->
+                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+                        <button id="risk-p50" onclick="setRiskMode('P50')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">P50 Expected</button>
+                        <button id="risk-p10" onclick="setRiskMode('P10')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800">P10 Guardrail</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Fine-Grained Hourly Cloud Profile Sliders -->
+            <div id="hourly-cloud-panel" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Morning Cloud (06:00–10:00)</span><span id="hc-am-val" class="font-bold text-sky-600">0%</span></div>
+                    <input id="hc-am" type="range" min="0" max="60" value="0" oninput="onHourlyCloudChange('am', this.value)" class="w-full slider-sky">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Midday Cloud (10:00–14:00)</span><span id="hc-mid-val" class="font-bold text-sky-600">0%</span></div>
+                    <input id="hc-mid" type="range" min="0" max="60" value="0" oninput="onHourlyCloudChange('mid', this.value)" class="w-full slider-sky">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Afternoon Cloud (14:00–18:00)</span><span id="hc-pm-val" class="font-bold text-sky-600">0%</span></div>
+                    <input id="hc-pm" type="range" min="0" max="60" value="0" oninput="onHourlyCloudChange('pm', this.value)" class="w-full slider-sky">
+                </div>
+            </div>
+
+            <!-- Sudden Cloud Event Alert Banner -->
+            <div id="cloud-event-banner" class="hidden mt-3 bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 rounded-xl px-4 py-2 flex items-center justify-between gap-2 text-xs text-sky-900 dark:text-sky-200">
+                <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-sky-500 animate-pulse shrink-0"></span>
+                    <span><strong>Intraday Rolling Recalibration Active:</strong> Sudden midday cloud front (11:00–14:00, additional -35% drop). Flexible loads & BESS dynamically re-dispatched.</span>
+                </div>
+                <button onclick="toggleSuddenCloudEvent()" class="font-bold underline shrink-0">Clear</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN DASHBOARD WORKSPACE                                              -->
+    <!-- ===================================================================== -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
+
+        <!-- 1. EXECUTIVE KPI STRIP (6 Cards with Live Snapshot Deltas) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            <!-- KPI 1: Predicted Solar -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Predicted Solar</span>
+                    <span id="delta-solar" class="text-[11px] font-bold hidden"></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="kpi-solar-kwh" class="text-xl font-extrabold">2,955</span>
+                    <span class="text-xs text-slate-500">kWh</span>
+                </div>
+                <p id="kpi-solar-sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">0% cloud drop</p>
+            </div>
+
+            <!-- KPI 2: Solar Self-Consumption -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Solar Self-Use</span>
+                    <span id="delta-self" class="text-[11px] font-bold hidden"></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="kpi-self-pct" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">94%</span>
+                </div>
+                <p id="kpi-self-sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Exported: 0 kWh</p>
+            </div>
+
+            <!-- KPI 3: Flexible Load Shifted -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Load Shifted</span>
+                    <span id="delta-shifted" class="text-[11px] font-bold hidden"></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="kpi-shifted-kwh" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">920</span>
+                    <span class="text-xs text-slate-500">kWh</span>
+                </div>
+                <p id="kpi-shifted-sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">4 assets active</p>
+            </div>
+
+            <!-- KPI 4: Daily Cost & Grid Saved -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Cost Saved</span>
+                    <span id="delta-cost" class="text-[11px] font-bold hidden"></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="kpi-cost-saved" class="text-xl font-extrabold text-blue-600 dark:text-blue-400">$285</span>
+                    <span class="text-xs text-slate-500">/day</span>
+                </div>
+                <p id="kpi-grid-sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Grid Saved: 420 kWh</p>
+            </div>
+
+            <!-- KPI 5: Peak Demand Reduction -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peak Shaved</span>
+                    <span id="delta-peak" class="text-[11px] font-bold hidden"></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="kpi-peak-kw" class="text-xl font-extrabold text-violet-600 dark:text-violet-400">195</span>
+                    <span class="text-xs text-slate-500">kW</span>
+                </div>
+                <p id="kpi-peak-sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">1,200 → 1,005 kW</p>
+            </div>
+
+            <!-- KPI 6: Avoided Scope 2 CO2 -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avoided CO₂</span>
+                    <span id="delta-co2" class="text-[11px] font-bold hidden"></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="kpi-co2-kg" class="text-xl font-extrabold text-teal-600 dark:text-teal-400">185</span>
+                    <span class="text-xs text-slate-500">kg</span>
+                </div>
+                <p id="kpi-co2-sub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Scope 2 reduction</p>
+            </div>
+        </section>
+
+        <!-- 2. INTERACTIVE CHARTS GRID -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Main 24-Hour Solar & Load Forecast Chart -->
+            <div class="xl:col-span-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold">24-Hour Solar Generation & Campus Load Forecast</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Hourly power (kW) with Peak Tariff window shading & P10 confidence band</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <input id="chk-net-grid" type="checkbox" checked onchange="updateDashboard()" class="rounded text-blue-600">
+                            <span>Net Grid</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <input id="chk-p10-band" type="checkbox" checked onchange="updateDashboard()" class="rounded text-amber-500">
+                            <span>P10 Band</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="relative w-full h-[340px]">
+                    <canvas id="mainForecastChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Secondary Stacked Hourly Dispatch Chart -->
+            <div class="xl:col-span-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+                <div class="mb-3">
+                    <h2 class="text-sm sm:text-base font-bold">Flexible Asset & BESS Hourly Dispatch</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Stacked hourly kW schedule across all controllable loads</p>
+                </div>
+                <div class="relative w-full flex-1 min-h-[300px]">
+                    <canvas id="dispatchStackedChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FLEXIBLE LOAD MANAGEMENT & INTERACTIVE MANUAL OVERRIDES -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-bold">Flexible Load Fleet & Granular Manual Overrides</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Add custom loads, edit capacities, or switch any asset to Manual Override for 24-hour clickable scheduling.</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span id="override-summary-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">All Assets Automated</span>
+                    <button onclick="openAssetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Add Custom Load
+                    </button>
+                </div>
+            </div>
+
+            <!-- Asset Cards Grid -->
+            <div id="asset-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                <!-- Dynamically rendered -->
+            </div>
+        </section>
+
+        <!-- 4. TABBED REPORTING, ADVISORIES & AUDIT LOG -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="border-b border-slate-200 dark:border-slate-800 px-5 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30">
+                <div class="flex space-x-2 overflow-x-auto">
+                    <button onclick="switchTab('recommendations')" id="tab-btn-recommendations" class="px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-slate-900 dark:border-white text-slate-900 dark:text-white whitespace-nowrap">Recommendations & Advisories</button>
+                    <button onclick="switchTab('hourly')" id="tab-btn-hourly" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">24-Hour Breakdown Table</button>
+                    <button onclick="switchTab('audit')" id="tab-btn-audit" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5">
+                        Operator Audit Log <span id="audit-count" class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+                <div class="pb-2.5 sm:pb-2">
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Recommendations -->
+            <div id="tab-panel-recommendations" class="p-5 space-y-4">
+                <div id="advisory-banners" class="space-y-2.5"></div>
+                <div id="recommendations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+
+            <!-- Tab 2: Hourly Table -->
+            <div id="tab-panel-hourly" class="hidden overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                    <thead class="bg-slate-50 dark:bg-slate-800/70">
+                        <tr>
+                            <th class="px-3.5 py-3 text-left font-bold">Hour</th>
+                            <th class="px-3.5 py-3 text-right font-bold">Clear Solar</th>
+                            <th class="px-3.5 py-3 text-right font-bold text-amber-600">Adj. Solar</th>
+                            <th class="px-3.5 py-3 text-right font-bold">Base Demand</th>
+                            <th class="px-3.5 py-3 text-right font-bold text-emerald-600">Shifted Loads</th>
+                            <th class="px-3.5 py-3 text-right font-bold text-blue-600">Net Grid</th>
+                            <th class="px-3.5 py-3 text-center font-bold">Tariff Zone</th>
+                            <th class="px-3.5 py-3 text-right font-bold">Est. Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hourly-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+            </div>
+
+            <!-- Tab 3: Audit Log -->
+            <div id="tab-panel-audit" class="hidden p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold">Timestamped System & Operator Actions</h3>
+                    <button onclick="clearAuditLog()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white underline">Clear Log</button>
+                </div>
+                <ul id="audit-log-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl text-xs"></ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OVER DRAWER: CAMPUS PROFILE, BESS & TARIFF SETUP                -->
+    <!-- ===================================================================== -->
+    <div id="setup-drawer-backdrop" onclick="closeSetupDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden"></div>
+    <aside id="setup-drawer" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 z-50 translate-x-full flex flex-col shadow-2xl">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-bold">Campus Profile & Tariff Setup</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Configure PV capacity, BESS storage, rates & JSON backup</p>
+            </div>
+            <button onclick="closeSetupDrawer()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1 space-y-5 text-xs">
+            <!-- System Specs -->
+            <div class="space-y-3">
+                <h3 class="font-bold uppercase tracking-wider text-slate-400 text-[11px]">1. Campus System Specifications</h3>
+                <div>
+                    <div class="flex justify-between mb-1"><label class="font-semibold">Solar PV Capacity (kW)</label><span id="cfg-pv-val" class="font-bold text-amber-600">500 kW</span></div>
+                    <input id="cfg-pv" type="range" min="50" max="3000" step="50" value="500" oninput="updateConfigFromDrawer()" class="w-full slider-amber">
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1"><label class="font-semibold">Base Building Peak Demand (kW)</label><span id="cfg-peak-val" class="font-bold text-slate-700 dark:text-slate-200">1,200 kW</span></div>
+                    <input id="cfg-peak" type="range" min="100" max="5000" step="50" value="1200" oninput="updateConfigFromDrawer()" class="w-full">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Season / Campus Calendar Profile</label>
+                    <select id="cfg-season" onchange="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                        <option value="regular">Regular Semester (100% Base Load)</option>
+                        <option value="exam">Exam Week (112% Extended Evening Load)</option>
+                        <option value="summer">Summer Break (78% Load, High Solar)</option>
+                        <option value="weekend">Weekend / Holiday (65% Base Load)</option>
+                        <option value="monsoon">Monsoon / Winter (95% Load, Lower Solar)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Battery Energy Storage (BESS) -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold uppercase tracking-wider text-slate-400 text-[11px]">2. Battery Storage (BESS)</h3>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="cfg-bess-on" type="checkbox" onchange="updateConfigFromDrawer()" class="rounded text-emerald-600">
+                        <span class="font-bold text-emerald-600">Enable BESS</span>
+                    </label>
+                </div>
+                <div id="bess-fields" class="grid grid-cols-2 gap-3 opacity-50 pointer-events-none transition-opacity">
+                    <div>
+                        <label class="block font-semibold mb-1">Capacity (kWh)</label>
+                        <input id="cfg-bess-kwh" type="number" min="50" max="5000" step="50" value="400" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Max Power (kW)</label>
+                        <input id="cfg-bess-kw" type="number" min="25" max="1500" step="25" value="150" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Utility Tariffs & Carbon -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="font-bold uppercase tracking-wider text-slate-400 text-[11px]">3. Utility Tariffs & Carbon Settings</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Currency</label>
+                        <select id="cfg-currency" onchange="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                            <option value="$">USD ($)</option>
+                            <option value="€">EUR (€)</option>
+                            <option value="£">GBP (£)</option>
+                            <option value="₹">INR (₹)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Carbon (kg CO₂/kWh)</label>
+                        <input id="cfg-carbon" type="number" step="0.05" min="0.05" max="1.5" value="0.42" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Off-Peak Rate (/kWh)</label>
+                        <input id="cfg-rate-off" type="number" step="0.01" min="0.01" value="0.09" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Peak Rate (/kWh)</label>
+                        <input id="cfg-rate-peak" type="number" step="0.01" min="0.01" value="0.24" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Peak Start Hour</label>
+                        <input id="cfg-peak-start" type="number" min="0" max="23" value="16" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Peak End Hour</label>
+                        <input id="cfg-peak-end" type="number" min="0" max="23" value="21" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Solar Export Rate</label>
+                        <input id="cfg-rate-export" type="number" step="0.01" min="0" value="0.05" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Demand Charge (/kW-mo)</label>
+                        <input id="cfg-demand-charge" type="number" step="1" min="0" value="15" oninput="updateConfigFromDrawer()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save / Load JSON -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <h3 class="font-bold uppercase tracking-wider text-slate-400 text-[11px]">4. Save / Load Configuration (JSON)</h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="exportConfigJSON()" class="py-2 px-3 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">Export JSON</button>
+                    <label class="py-2 px-3 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-center cursor-pointer">
+                        Import JSON
+                        <input type="file" accept=".json" onchange="importConfigJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: ADD / EDIT CUSTOM FLEXIBLE LOAD                                -->
+    <!-- ===================================================================== -->
+    <div id="asset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="asset-modal-title" class="text-base font-bold">Add Custom Flexible Load</h3>
+                <button onclick="closeAssetModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+            </div>
+            <form id="asset-form" onsubmit="saveAssetFromModal(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="af-id">
+                <div>
+                    <label class="block font-semibold mb-1">Load Name</label>
+                    <input id="af-name" required placeholder="e.g., Campus Pool Pumps or Lab Chillers" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Category Color</label>
+                        <select id="af-color" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                            <option value="#f59e0b">Amber (Thermal)</option>
+                            <option value="#3b82f6">Blue (EV / Mobility)</option>
+                            <option value="#10b981">Emerald (Facility)</option>
+                            <option value="#06b6d4">Cyan (HVAC / Cooling)</option>
+                            <option value="#8b5cf6">Violet (Lab / Pump)</option>
+                            <option value="#ec4899">Pink (Irrigation / Misc)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Guardrail Note</label>
+                        <input id="af-guardrail" placeholder="e.g., Min temp 26°C" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Max Power Rating (kW)</label>
+                        <input id="af-maxkw" type="number" required min="5" max="1000" value="50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Daily Energy Need (kWh)</label>
+                        <input id="af-kwh" type="number" required min="10" max="5000" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Allowed Window Start (0–23h)</label>
+                        <input id="af-win-start" type="number" required min="0" max="23" value="9" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Allowed Window End (0–23h)</label>
+                        <input id="af-win-end" type="number" required min="0" max="23" value="16" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Default Baseline Start (h)</label>
+                        <input id="af-base-start" type="number" required min="0" max="23" value="17" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Default Baseline End (h)</label>
+                        <input id="af-base-end" type="number" required min="0" max="23" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeAssetModal()" class="px-4 py-2 rounded-lg font-semibold border border-slate-300 dark:border-slate-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Save Load</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PRINTABLE EXECUTIVE REPORT                                     -->
+    <!-- ===================================================================== -->
+    <div id="print-report-modal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white text-slate-900 rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl my-auto">
+            <div class="flex items-start justify-between border-b border-slate-200 pb-4 mb-5">
+                <div>
+                    <h2 class="text-xl font-extrabold">Day-Ahead Campus Solar & Load Dispatch Report</h2>
+                    <p id="print-meta" class="text-xs text-slate-500 mt-1"></p>
+                </div>
+                <div class="flex gap-2 no-print">
+                    <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">Print / Save PDF</button>
+                    <button onclick="closePrintReport()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-100">Close</button>
+                </div>
+            </div>
+            <div id="print-report-body" class="space-y-5 text-xs sm:text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT ENGINE                                         -->
+    <!-- ===================================================================== -->
+    <script>
+        const HOURS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+
+        // Normalized 24-hour Solar Curve (peaks at 0.93 of nameplate PV capacity at 12:00)
+        const NORM_SOLAR = [
+            0, 0, 0, 0, 0, 0,
+            0.024, 0.14, 0.33, 0.53, 0.71, 0.85,
+            0.93, 0.86, 0.69, 0.48, 0.26, 0.09,
+            0.016, 0, 0, 0, 0, 0
+        ];
+
+        // Normalized 24-hour Base Inflexible Campus Demand (peaks at ~0.85 of total campus peak before flex loads)
+        const NORM_DEMAND = [
+            0.27, 0.26, 0.25, 0.25, 0.26, 0.29,
+            0.36, 0.47, 0.52, 0.43, 0.29, 0.26,
+            0.25, 0.26, 0.30, 0.38, 0.62, 0.80,
+            0.85, 0.84, 0.74, 0.60, 0.47, 0.34
+        ];
+
+        const SEASON_FACTORS = {
+            regular: { load: 1.00, solar: 1.00, label: 'Regular Semester' },
+            exam:    { load: 1.12, solar: 0.98, label: 'Exam Week' },
+            summer:  { load: 0.78, solar: 1.10, label: 'Summer Break' },
+            weekend: { load: 0.65, solar: 1.00, label: 'Weekend / Holiday' },
+            monsoon: { load: 0.95, solar: 0.82, label: 'Monsoon / Winter' }
+        };
+
+        const CAMPUS_PRESETS = {
+            small:  { solarCapacityKw: 250,  basePeakDemandKw: 600,  bessEnabled: false, bessKwh: 200,  bessKw: 75  },
+            medium: { solarCapacityKw: 500,  basePeakDemandKw: 1200, bessEnabled: false, bessKwh: 400,  bessKw: 150 },
+            large:  { solarCapacityKw: 1500, basePeakDemandKw: 3400, bessEnabled: true,  bessKwh: 1200, bessKw: 400 }
+        };
+
+        // Master Application State
+        let state = {
+            config: {
+                preset: 'medium',
+                solarCapacityKw: 500,
+                basePeakDemandKw: 1200,
+                season: 'regular',
+                bessEnabled: false,
+                bessKwh: 400,
+                bessKw: 150,
+                currency: '$',
+                rateOffPeak: 0.09,
+                rateMid: 0.14,
+                ratePeak: 0.24,
+                peakStart: 16,
+                peakEnd: 21,
+                rateExport: 0.05,
+                demandCharge: 15,
+                carbonIntensity: 0.42
+            },
+            weather: {
+                cloudDropPct: 0,
+                hourlyCloud: { am: 0, mid: 0, pm: 0 },
+                suddenCloudEvent: false,
+                riskMode: 'P50' // 'P50' | 'P10'
+            },
+            optimizer: {
+                autoEnabled: true,
+                strategy: 'balanced' // 'balanced' | 'solar' | 'peak' | 'carbon'
+            },
+            assets: [
+                {
+                    id: 'water_heaters',
+                    name: 'Domestic Water Heaters',
+                    color: '#f59e0b',
+                    guardrail: 'Thermal Band: 55°C – 65°C',
+                    maxPowerKw: 60,
+                    dailyKwh: 240,
+                    allowedHours: [10, 11, 12, 13, 14],
+                    baselineHours: [17, 18, 19, 20],
+                    mode: 'auto', // 'auto' | 'manual' | 'paused'
+                    manualHours: [10, 11, 12, 13],
+                    powerCapPct: 100
+                },
+                {
+                    id: 'ev_chargers',
+                    name: 'EV Chargers (Fleet & Commuter)',
+                    color: '#3b82f6',
+                    guardrail: 'Departure 17:00 • Target SoC ≥85%',
+                    maxPowerKw: 80,
+                    dailyKwh: 360,
+                    allowedHours: [10, 11, 12, 13, 14, 15],
+                    baselineHours: [17, 18, 19, 20, 21],
+                    mode: 'auto',
+                    manualHours: [10, 11, 12, 13, 14],
+                    powerCapPct: 100
+                },
+                {
+                    id: 'laundry',
+                    name: 'Campus Laundry Equipment',
+                    color: '#10b981',
+                    guardrail: 'Quiet Hours: 23:00 – 07:00',
+                    maxPowerKw: 40,
+                    dailyKwh: 160,
+                    allowedHours: [11, 12, 13, 14],
+                    baselineHours: [18, 19, 20, 21],
+                    mode: 'auto',
+                    manualHours: [11, 12, 13, 14],
+                    powerCapPct: 100
+                },
+                {
+                    id: 'hvac_precool',
+                    name: 'HVAC Pre-Cooling / Thermal Mass',
+                    color: '#06b6d4',
+                    guardrail: 'Comfort Band: 21°C – 24°C',
+                    maxPowerKw: 70,
+                    dailyKwh: 210,
+                    allowedHours: [11, 12, 13, 14, 15],
+                    baselineHours: [16, 17, 18],
+                    mode: 'auto',
+                    manualHours: [12, 13, 14],
+                    powerCapPct: 100
+                }
+            ],
+            pinnedSnapshot: null,
+            auditLog: []
+        };
+
+        let mainChart = null;
+        let stackedChart = null;
+        let lastSim = null;
+
+        // =====================================================================
+        // CORE SIMULATION & MULTI-OBJECTIVE OPTIMIZATION ENGINE
+        // =====================================================================
+        function getHourlyTariff(h) {
+            const c = state.config;
+            if (h >= c.peakStart && h <= c.peakEnd) return { rate: c.ratePeak, zone: 'Peak' };
+            if (h >= 0 && h <= 5) return { rate: c.rateOffPeak, zone: 'Off-Peak' };
+            return { rate: c.rateMid, zone: 'Standard' };
+        }
+
+        function allocateEnergy(hoursList, totalKwh, capKw, weights = null) {
+            const prof = new Array(24).fill(0);
+            let rem = Math.max(0, totalKwh);
+            if (rem <= 0 || !hoursList || hoursList.length === 0 || capKw <= 0) return { prof, rem };
+
+            if (weights) {
+                const wSum = hoursList.reduce((acc, h) => acc + Math.max(0.01, weights[h] || 0.01), 0);
+                hoursList.forEach(h => {
+                    const share = (Math.max(0.01, weights[h] || 0.01) / wSum) * totalKwh;
+                    const alloc = Math.min(capKw, share, rem);
+                    prof[h] = alloc;
+                    rem -= alloc;
+                });
+            }
+            for (let pass = 0; pass < 4 && rem > 0.1; pass++) {
+                const avail = hoursList.filter(h => prof[h] < capKw - 0.1);
+                if (avail.length === 0) break;
+                const each = rem / avail.length;
+                avail.forEach(h => {
+                    const add = Math.min(capKw - prof[h], each, rem);
+                    prof[h] += add;
+                    rem -= add;
+                });
+            }
+            return { prof, rem };
+        }
+
+        function runSimulation() {
+            const c = state.config;
+            const w = state.weather;
+            const season = SEASON_FACTORS[c.season] || SEASON_FACTORS.regular;
+
+            // 1. Solar Generation (Clear-Sky, Cloud-Adjusted, P10 Guardrail)
+            const clearSkySolar = NORM_SOLAR.map(v => Math.round(v * c.solarCapacityKw * season.solar));
+            const adjustedSolar = clearSkySolar.map((kw, h) => {
+                let drop = w.cloudDropPct;
+                if (h >= 6 && h <= 9) drop = Math.min(85, drop + w.hourlyCloud.am);
+                else if (h >= 10 && h <= 13) drop = Math.min(85, drop + w.hourlyCloud.mid);
+                else if (h >= 14 && h <= 17) drop = Math.min(85, drop + w.hourlyCloud.pm);
+                let val = kw * (1 - drop / 100);
+                if (w.suddenCloudEvent && h >= 11 && h <= 14) val *= 0.65;
+                return Math.max(0, Math.round(val));
+            });
+            const p10Solar = adjustedSolar.map(kw => Math.round(kw * 0.82));
+            const planningSolar = w.riskMode === 'P10' ? p10Solar : adjustedSolar;
+
+            // 2. Base Inflexible Demand
+            const baseInflexible = NORM_DEMAND.map(v => Math.round(v * c.basePeakDemandKw * season.load));
+
+            // 3. Baseline Unshifted Demand (Base + all non-paused assets in baseline hours)
+            const baselineDemand = [...baseInflexible];
+            const baselineAssetProfiles = {};
+            state.assets.forEach(asset => {
+                const res = allocateEnergy(asset.baselineHours, asset.dailyKwh, asset.maxPowerKw);
+                baselineAssetProfiles[asset.id] = res.prof;
+                res.prof.forEach((kw, h) => baselineDemand[h] += kw);
+            });
+
+            // 4. Optimized Demand
+            const optimizedDemand = [...baseInflexible];
+            const optimizedAssetProfiles = {};
+            const assetSummaries = {};
+
+            // Step A: Manual Override & Paused assets first
+            state.assets.forEach(asset => {
+                if (asset.mode === 'paused') {
+                    optimizedAssetProfiles[asset.id] = new Array(24).fill(0);
+                    assetSummaries[asset.id] = { shiftedKwh: 0, middayKwh: 0, nightKwh: 0, note: 'Asset Paused / Off' };
+                } else if (asset.mode === 'manual') {
+                    const cap = Math.max(1, asset.maxPowerKw * (asset.powerCapPct / 100));
+                    const res = allocateEnergy(asset.manualHours, asset.dailyKwh, cap);
+                    optimizedAssetProfiles[asset.id] = res.prof;
+                    res.prof.forEach((kw, h) => optimizedDemand[h] += kw);
+                    const delivered = Math.round(res.prof.reduce((a, b) => a + b, 0));
+                    assetSummaries[asset.id] = {
+                        shiftedKwh: delivered,
+                        middayKwh: Math.round(res.prof.slice(10, 16).reduce((a, b) => a + b, 0)),
+                        nightKwh: Math.round(res.prof.slice(0, 6).reduce((a, b) => a + b, 0)),
+                        note: `Manual Override (${asset.manualHours.length}h selected, ${asset.powerCapPct}% cap)`
+                    };
+                }
+            });
+
+            // Step B: Auto-Optimized assets
+            state.assets.filter(a => a.mode === 'auto').forEach(asset => {
+                if (!state.optimizer.autoEnabled) {
+                    const prof = [...baselineAssetProfiles[asset.id]];
+                    optimizedAssetProfiles[asset.id] = prof;
+                    prof.forEach((kw, h) => optimizedDemand[h] += kw);
+                    assetSummaries[asset.id] = { shiftedKwh: 0, middayKwh: 0, nightKwh: 0, note: 'Auto-Optimization Paused (Baseline)' };
+                    return;
+                }
+
+                const strat = state.optimizer.strategy;
+                const prof = new Array(24).fill(0);
+                let remKwh = asset.dailyKwh;
+
+                // Determine cloud severity for midday contraction
+                const effCloud = w.cloudDropPct + w.hourlyCloud.mid + (w.suddenCloudEvent ? 20 : 0) + (w.riskMode === 'P10' ? 12 : 0);
+                let middayShare = effCloud >= 40 ? 0.45 : effCloud >= 25 ? 0.65 : effCloud >= 15 ? 0.85 : 1.0;
+                if (strat === 'solar' || strat === 'carbon') middayShare = Math.min(1.0, middayShare + 0.15);
+                if (strat === 'peak') middayShare = Math.min(middayShare, 0.75);
+
+                // Weight allowed hours based on selected strategy
+                const weights = {};
+                asset.allowedHours.forEach(h => {
+                    const solarAvail = Math.max(10, planningSolar[h] - (optimizedDemand[h] - baseInflexible[h]));
+                    const headroom = Math.max(10, (c.basePeakDemandKw * 0.9) - optimizedDemand[h]);
+                    if (strat === 'solar' || strat === 'carbon') weights[h] = solarAvail * 2;
+                    else if (strat === 'peak') weights[h] = headroom + solarAvail * 0.5;
+                    else weights[h] = solarAvail + headroom * 0.4;
+                });
+
+                const targetMidday = remKwh * middayShare;
+                const resMid = allocateEnergy(asset.allowedHours, targetMidday, asset.maxPowerKw, weights);
+                resMid.prof.forEach((kw, h) => { prof[h] += kw; optimizedDemand[h] += kw; });
+                remKwh -= (targetMidday - resMid.rem);
+
+                // Overflow to off-peak night (00:00–05:00) or shoulder hours if laundry quiet hours apply
+                if (remKwh > 1) {
+                    const overflowHours = asset.id === 'laundry' ? [7, 8, 9, 15] : [0, 1, 2, 3, 4, 5];
+                    const resOver = allocateEnergy(overflowHours, remKwh, asset.maxPowerKw * 0.85);
+                    resOver.prof.forEach((kw, h) => { prof[h] += kw; optimizedDemand[h] += kw; });
+                }
+
+                optimizedAssetProfiles[asset.id] = prof;
+                const middayKwh = Math.round(prof.slice(10, 16).reduce((a, b) => a + b, 0));
+                const nightKwh = Math.round(prof.slice(0, 6).reduce((a, b) => a + b, 0));
+                assetSummaries[asset.id] = {
+                    shiftedKwh: Math.round(asset.dailyKwh),
+                    middayKwh,
+                    nightKwh,
+                    note: nightKwh > 10
+                        ? `Cloud/Strategy Adapted: ${middayKwh} kWh solar + ${nightKwh} kWh off-peak`
+                        : `Auto-Shifted ${middayKwh} kWh into high-solar window`
+                };
+            });
+
+            // 5. Optional Battery Energy Storage System (BESS)
+            const bessProfile = new Array(24).fill(0); // +kW = charging, -kW = discharging
+            if (c.bessEnabled && state.optimizer.autoEnabled && c.bessKwh > 0 && c.bessKw > 0) {
+                let socKwh = c.bessKwh * 0.15; // Start day at 15% reserve
+                const minSoc = c.bessKwh * 0.10;
+                const maxSoc = c.bessKwh * 0.95;
+
+                // Pass 1: Charge from surplus solar (or off-peak night if aggressive peak shaving)
+                for (let h = 0; h < 24; h++) {
+                    const surplus = adjustedSolar[h] - optimizedDemand[h];
+                    const isPeakHour = h >= c.peakStart && h <= c.peakEnd;
+                    if (surplus > 5 && socKwh < maxSoc) {
+                        const chargeKw = Math.min(c.bessKw, surplus, maxSoc - socKwh);
+                        bessProfile[h] = chargeKw;
+                        optimizedDemand[h] += chargeKw;
+                        socKwh += chargeKw * 0.95;
+                    } else if (!isPeakHour && h <= 5 && state.optimizer.strategy === 'peak' && socKwh < maxSoc * 0.7) {
+                        const chargeKw = Math.min(c.bessKw * 0.6, (maxSoc * 0.7) - socKwh);
+                        bessProfile[h] = chargeKw;
+                        optimizedDemand[h] += chargeKw;
+                        socKwh += chargeKw * 0.95;
+                    } else if (isPeakHour && socKwh > minSoc) {
+                        const dischargeKw = Math.min(c.bessKw, (socKwh - minSoc) * 0.95, Math.max(0, optimizedDemand[h] - adjustedSolar[h]));
+                        bessProfile[h] = -dischargeKw;
+                        optimizedDemand[h] -= dischargeKw;
+                        socKwh -= dischargeKw / 0.95;
+                    }
+                }
+            }
+
+            // 6. Net Grid Import, Export, Costs, Peak & Carbon KPIs
+            const baselineNetGrid = baselineDemand.map((d, h) => Math.max(0, Math.round(d - adjustedSolar[h])));
+            const optimizedNetGrid = optimizedDemand.map((d, h) => Math.max(0, Math.round(d - adjustedSolar[h])));
+            const optimizedExport = optimizedDemand.map((d, h) => Math.max(0, Math.round(adjustedSolar[h] - d)));
+
+            const totalClearKwh = clearSkySolar.reduce((a, b) => a + b, 0);
+            const totalSolarKwh = adjustedSolar.reduce((a, b) => a + b, 0);
+            const totalExportKwh = optimizedExport.reduce((a, b) => a + b, 0);
+            const solarSelfUsePct = totalSolarKwh > 0 ? Math.round(((totalSolarKwh - totalExportKwh) / totalSolarKwh) * 100) : 0;
+
+            const baseGridKwh = baselineNetGrid.reduce((a, b) => a + b, 0);
+            const optGridKwh = optimizedNetGrid.reduce((a, b) => a + b, 0);
+            const gridSavedKwh = Math.max(0, baseGridKwh - optGridKwh);
+
+            const basePeakKw = Math.round(Math.max(...baselineDemand));
+            const optPeakKw = Math.round(Math.max(...optimizedDemand));
+            const peakShavedKw = Math.max(0, basePeakKw - optPeakKw);
+
+            let baseCost = 0, optCost = 0;
+            const hourlyCosts = [];
+            for (let h = 0; h < 24; h++) {
+                const { rate } = getHourlyTariff(h);
+                const baseExp = Math.max(0, adjustedSolar[h] - baselineDemand[h]);
+                baseCost += baselineNetGrid[h] * rate - baseExp * c.rateExport;
+                const hOptCost = optimizedNetGrid[h] * rate - optimizedExport[h] * c.rateExport;
+                optCost += hOptCost;
+                hourlyCosts.push(hOptCost);
+            }
+            const dailyDemandSavings = (peakShavedKw * c.demandCharge) / 30;
+            const dailyCostSaved = Math.max(0, Math.round((baseCost - optCost) + dailyDemandSavings));
+
+            const avoidedCo2Kg = Math.round(gridSavedKwh * c.carbonIntensity);
+            const totalShiftedKwh = Object.values(assetSummaries).reduce((acc, s) => acc + s.shiftedKwh, 0);
+
+            return {
+                clearSkySolar, adjustedSolar, p10Solar,
+                baseInflexible,
+                baselineDemand: baselineDemand.map(Math.round),
+                optimizedDemand: optimizedDemand.map(Math.round),
+                optimizedNetGrid, optimizedExport,
+                optimizedAssetProfiles, bessProfile: bessProfile.map(Math.round),
+                assetSummaries, hourlyCosts,
+                kpis: {
+                    totalClearKwh, totalSolarKwh, totalExportKwh, solarSelfUsePct,
+                    totalShiftedKwh, gridSavedKwh, dailyCostSaved,
+                    basePeakKw, optPeakKw, peakShavedKw, avoidedCo2Kg
+                }
+            };
+        }
+
+        // =====================================================================
+        // DASHBOARD RENDERING & CHARTS
+        // =====================================================================
+        function updateDashboard() {
+            lastSim = runSimulation();
+            renderKPIs(lastSim.kpis);
+            renderMainChart(lastSim);
+            renderStackedChart(lastSim);
+            renderRecommendations(lastSim);
+            renderHourlyTable(lastSim);
+            updateHeaderBadges();
+        }
+
+        function updateHeaderBadges() {
+            const c = state.config;
+            document.getElementById('header-spec-badge').textContent = `${c.solarCapacityKw.toLocaleString()} kW PV • ${c.basePeakDemandKw.toLocaleString()} kW Peak${c.bessEnabled ? ' • BESS ON' : ''}`;
+            const manCount = state.assets.filter(a => a.mode === 'manual').length;
+            const badge = document.getElementById('override-summary-badge');
+            badge.textContent = manCount === 0 ? 'All Assets Automated' : `${manCount} Manual Override${manCount > 1 ? 's' : ''} Active`;
+        }
+
+        function setDeltaBadge(elId, current, pinned, unit = '', higherIsBetter = true) {
+            const el = document.getElementById(elId);
+            if (!state.pinnedSnapshot) { el.classList.add('hidden'); return; }
+            const diff = Math.round(current - pinned);
+            if (diff === 0) { el.classList.add('hidden'); return; }
+            const good = higherIsBetter ? diff > 0 : diff < 0;
+            el.classList.remove('hidden');
+            el.className = `text-[10px] font-bold px-1.5 py-0.5 rounded ${good ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'}`;
+            el.textContent = `${diff > 0 ? '+' : ''}${diff}${unit}`;
+        }
+
+        function renderKPIs(k) {
+            const cur = state.config.currency;
+            const dropPct = k.totalClearKwh > 0 ? Math.round((1 - k.totalSolarKwh / k.totalClearKwh) * 100) : 0;
+
+            document.getElementById('kpi-solar-kwh').textContent = k.totalSolarKwh.toLocaleString();
+            document.getElementById('kpi-solar-sub').textContent = `${dropPct}% cloud drop (vs ${k.totalClearKwh.toLocaleString()})`;
+
+            document.getElementById('kpi-self-pct').textContent = `${k.solarSelfUsePct}%`;
+            document.getElementById('kpi-self-sub').textContent = `Exported: ${k.totalExportKwh.toLocaleString()} kWh`;
+
+            document.getElementById('kpi-shifted-kwh').textContent = k.totalShiftedKwh.toLocaleString();
+            const activeCount = state.assets.filter(a => a.mode !== 'paused').length;
+            document.getElementById('kpi-shifted-sub').textContent = `${activeCount} of ${state.assets.length} loads active`;
+
+            document.getElementById('kpi-cost-saved').textContent = `${cur}${k.dailyCostSaved.toLocaleString()}`;
+            document.getElementById('kpi-grid-sub').textContent = `Grid Saved: ${k.gridSavedKwh.toLocaleString()} kWh`;
+
+            document.getElementById('kpi-peak-kw').textContent = k.peakShavedKw.toLocaleString();
+            document.getElementById('kpi-peak-sub').textContent = `${k.basePeakKw.toLocaleString()} → ${k.optPeakKw.toLocaleString()} kW`;
+
+            document.getElementById('kpi-co2-kg').textContent = k.avoidedCo2Kg.toLocaleString();
+
+            if (state.pinnedSnapshot) {
+                const p = state.pinnedSnapshot;
+                setDeltaBadge('delta-solar', k.totalSolarKwh, p.totalSolarKwh, '');
+                setDeltaBadge('delta-self', k.solarSelfUsePct, p.solarSelfUsePct, '%');
+                setDeltaBadge('delta-shifted', k.totalShiftedKwh, p.totalShiftedKwh, '');
+                setDeltaBadge('delta-cost', k.dailyCostSaved, p.dailyCostSaved, '');
+                setDeltaBadge('delta-peak', k.peakShavedKw, p.peakShavedKw, '');
+                setDeltaBadge('delta-co2', k.avoidedCo2Kg, p.avoidedCo2Kg, '');
+            } else {
+                ['delta-solar','delta-self','delta-shifted','delta-cost','delta-peak','delta-co2'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            }
+        }
+
+        // Custom Chart.js Plugin to shade Peak Tariff Window
+        const peakShadePlugin = {
+            id: 'peakShade',
+            beforeDraw(chart) {
+                const { ctx, chartArea, scales } = chart;
+                if (!chartArea || !scales.x) return;
+                const xStart = scales.x.getPixelForValue(state.config.peakStart);
+                const xEnd = scales.x.getPixelForValue(state.config.peakEnd);
+                ctx.save();
+                ctx.fillStyle = document.documentElement.classList.contains('dark') ? 'rgba(244, 63, 94, 0.09)' : 'rgba(244, 63, 94, 0.06)';
+                ctx.fillRect(xStart, chartArea.top, xEnd - xStart, chartArea.bottom - chartArea.top);
+                ctx.restore();
+            }
+        };
+
+        function renderMainChart(sim) {
+            const ctx = document.getElementById('mainForecastChart').getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+
+            const showNet = document.getElementById('chk-net-grid').checked;
+            const showP10 = document.getElementById('chk-p10-band').checked;
+
+            const datasets = [
+                {
+                    label: 'Adjusted Solar (kW)',
+                    data: sim.adjustedSolar,
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.16)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 1.5
+                },
+                {
+                    label: 'Baseline Demand (kW)',
+                    data: sim.baselineDemand,
+                    borderColor: '#94a3b8',
+                    borderDash: [5, 4],
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.3,
+                    pointRadius: 0
+                },
+                {
+                    label: 'Optimized Demand (kW)',
+                    data: sim.optimizedDemand,
+                    borderColor: '#10b981',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.3,
+                    pointRadius: 2
+                }
+            ];
+
+            if (state.weather.cloudDropPct > 0 || state.weather.suddenCloudEvent) {
+                datasets.unshift({
+                    label: 'Clear-Sky Solar',
+                    data: sim.clearSkySolar,
+                    borderColor: 'rgba(245, 158, 11, 0.45)',
+                    borderDash: [3, 3],
+                    borderWidth: 1.5,
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 0
+                });
+            }
+
+            if (showP10) {
+                datasets.push({
+                    label: 'P10 Conservative Solar',
+                    data: sim.p10Solar,
+                    borderColor: 'rgba(245, 158, 11, 0.35)',
+                    borderDash: [2, 2],
+                    borderWidth: 1,
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 0
+                });
+            }
+
+            if (showNet) {
+                datasets.push({
+                    label: 'Net Grid Import',
+                    type: 'bar',
+                    data: sim.optimizedNetGrid,
+                    backgroundColor: 'rgba(59, 130, 246, 0.18)',
+                    borderRadius: 3,
+                    barPercentage: 0.65
+                });
+            }
+
+            if (mainChart) {
+                mainChart.data.datasets = datasets;
+                mainChart.options.scales.x.ticks.color = textColor;
+                mainChart.options.scales.y.ticks.color = textColor;
+                mainChart.options.scales.y.grid.color = gridColor;
+                mainChart.options.plugins.legend.labels.color = textColor;
+                mainChart.update('none');
+                return;
+            }
+
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: HOURS, datasets },
+                plugins: [peakShadePlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: textColor } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxTicksLimit: 12 } },
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => `${v} kW` } }
+                    }
+                }
+            });
+        }
+
+        function renderStackedChart(sim) {
+            const ctx = document.getElementById('dispatchStackedChart').getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+
+            const datasets = state.assets.map(a => ({
+                label: a.name.split(' ')[0],
+                data: sim.optimizedAssetProfiles[a.id].map(Math.round),
+                backgroundColor: a.color,
+                borderRadius: 2
+            }));
+
+            if (state.config.bessEnabled) {
+                datasets.push({
+                    label: 'BESS (+Chg/-Dis)',
+                    data: sim.bessProfile,
+                    backgroundColor: '#6366f1',
+                    borderRadius: 2
+                });
+            }
+
+            if (stackedChart) {
+                stackedChart.data.datasets = datasets;
+                stackedChart.options.scales.x.ticks.color = textColor;
+                stackedChart.options.scales.y.ticks.color = textColor;
+                stackedChart.options.scales.y.grid.color = gridColor;
+                stackedChart.options.plugins.legend.labels.color = textColor;
+                stackedChart.update('none');
+                return;
+            }
+
+            stackedChart = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: HOURS, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, color: textColor } }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 9 }, maxTicksLimit: 8 } },
+                        y: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // FLEXIBLE ASSET CARDS & INTERACTIVE 24-HOUR MANUAL OVERRIDE TIMELINE
+        // =====================================================================
+        function renderAssetCards() {
+            const grid = document.getElementById('asset-cards-grid');
+            grid.innerHTML = state.assets.map(asset => {
+                const isManual = asset.mode === 'manual';
+                const isPaused = asset.mode === 'paused';
+                const border = isManual ? 'border-violet-400 dark:border-violet-500 ring-1 ring-violet-300 dark:ring-violet-500/40' : 'border-slate-200 dark:border-slate-800';
+
+                // 24-hour clickable timeline blocks for manual override
+                const hourBlocks = isManual ? `
+                    <div class="mt-3 pt-3 border-t border-violet-200 dark:border-violet-800/60 space-y-2.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-violet-700 dark:text-violet-300">Click Hours to Schedule (0–23h):</span>
+                            <span class="font-semibold text-slate-500">${asset.manualHours.length}h ON</span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-1">
+                            ${HOURS.map((_, h) => {
+                                const active = asset.manualHours.includes(h);
+                                return `<button type="button" onclick="toggleManualHour('${asset.id}', ${h})" title="${String(h).padStart(2,'0')}:00"
+                                    class="h-6 rounded text-[9px] font-bold transition-colors ${active ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-violet-100 dark:hover:bg-violet-900/40'}">${h}</button>`;
+                            }).join('')}
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="font-semibold text-violet-700 dark:text-violet-300">Power Cap</span>
+                                <span class="font-bold">${asset.powerCapPct}% (${Math.round(asset.maxPowerKw * asset.powerCapPct / 100)} kW)</span>
+                            </div>
+                            <input type="range" min="20" max="100" step="5" value="${asset.powerCapPct}" oninput="updateAssetCapPct('${asset.id}', this.value)" class="w-full slider-violet">
+                        </div>
+                    </div>
+                ` : '';
+
+                return `
+                <div class="bg-white dark:bg-slate-900 rounded-xl border ${border} p-4 shadow-sm flex flex-col justify-between ${isPaused ? 'opacity-65' : ''}">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full shrink-0" style="background:${asset.color}"></span>
+                                <h3 class="text-xs sm:text-sm font-bold leading-tight">${asset.name}</h3>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openAssetModal('${asset.id}')" title="Edit Load" class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white">✎</button>
+                                <button onclick="deleteAsset('${asset.id}')" title="Remove Load" class="p-1 text-slate-400 hover:text-rose-500">✕</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${asset.guardrail}</p>
+
+                        <!-- 3-Way Mode Switcher -->
+                        <div class="mt-3 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg grid grid-cols-3 gap-0.5 text-[11px] font-bold">
+                            <button onclick="setAssetMode('${asset.id}','auto')" class="py-1 rounded-md ${asset.mode==='auto' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-xs' : 'text-slate-500'}">Auto</button>
+                            <button onclick="setAssetMode('${asset.id}','manual')" class="py-1 rounded-md ${asset.mode==='manual' ? 'bg-violet-600 text-white shadow-xs' : 'text-slate-500'}">Manual</button>
+                            <button onclick="setAssetMode('${asset.id}','paused')" class="py-1 rounded-md ${asset.mode==='paused' ? 'bg-slate-600 text-white shadow-xs' : 'text-slate-500'}">Paused</button>
+                        </div>
+
+                        <!-- Daily Energy Slider -->
+                        <div class="mt-3">
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-500 dark:text-slate-400">Daily Load</span>
+                                <span class="font-bold">${asset.dailyKwh} kWh <span class="font-normal text-slate-400">(${asset.maxPowerKw} kW)</span></span>
+                            </div>
+                            <input type="range" min="20" max="${Math.max(400, asset.dailyKwh + 100)}" step="10" value="${asset.dailyKwh}" oninput="updateAssetKwh('${asset.id}', this.value)" class="w-full slider-emerald">
+                        </div>
+
+                        ${hourBlocks}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderRecommendations(sim) {
+            const banners = document.getElementById('advisory-banners');
+            let html = '';
+            if (state.weather.cloudDropPct >= 25 || state.weather.suddenCloudEvent) {
+                html += `<div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl p-3.5 text-xs text-amber-900 dark:text-amber-200">
+                    <strong>☁️ Cloud-Day Adaptation Active:</strong> Reduced midday irradiance detected. Automated loads have been scaled back during solar hours and overflow energy routed to off-peak windows to avoid billing demand spikes.
+                </div>`;
+            }
+            if (state.config.bessEnabled) {
+                html += `<div class="bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 rounded-xl p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
+                    <strong>🔋 BESS Active (${state.config.bessKwh} kWh / ${state.config.bessKw} kW):</strong> Automatically absorbing midday surplus solar and discharging during Peak Tariff hours (${state.config.peakStart}:00–${state.config.peakEnd}:00).
+                </div>`;
+            }
+            banners.innerHTML = html;
+
+            document.getElementById('recommendations-grid').innerHTML = state.assets.map(a => {
+                const s = sim.assetSummaries[a.id];
+                return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/60 dark:bg-slate-800/40 text-xs">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-bold">${a.name}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${a.mode==='manual' ? 'bg-violet-100 text-violet-700' : a.mode==='paused' ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">${a.mode}</span>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${s.note}</p>
+                </div>`;
+            }).join('');
+        }
+
+        function renderHourlyTable(sim) {
+            const cur = state.config.currency;
+            document.getElementById('hourly-table-body').innerHTML = HOURS.map((lbl, h) => {
+                const shiftedKw = sim.optimizedDemand[h] - sim.baseInflexible[h];
+                const { zone } = getHourlyTariff(h);
+                const zoneCls = zone === 'Peak' ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' :
+                                zone === 'Off-Peak' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' :
+                                'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+                return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td class="px-3.5 py-2 font-bold">${lbl}</td>
+                    <td class="px-3.5 py-2 text-right text-slate-500">${sim.clearSkySolar[h]}</td>
+                    <td class="px-3.5 py-2 text-right font-bold text-amber-600">${sim.adjustedSolar[h]}</td>
+                    <td class="px-3.5 py-2 text-right">${sim.baseInflexible[h]}</td>
+                    <td class="px-3.5 py-2 text-right font-bold text-emerald-600">${shiftedKw >= 0 ? '+' : ''}${shiftedKw}</td>
+                    <td class="px-3.5 py-2 text-right font-bold text-blue-600">${sim.optimizedNetGrid[h]}</td>
+                    <td class="px-3.5 py-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${zoneCls}">${zone}</span></td>
+                    <td class="px-3.5 py-2 text-right font-mono">${cur}${sim.hourlyCosts[h].toFixed(2)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // =====================================================================
+        // INTERACTIVE HANDLERS (PRESETS, WEATHER, ASSETS, DRAWER, MODALS)
+        // =====================================================================
+        function applyCampusPreset(key) {
+            state.config.preset = key;
+            if (CAMPUS_PRESETS[key]) {
+                Object.assign(state.config, CAMPUS_PRESETS[key]);
+                syncDrawerFromState();
+                addAuditLog(`Applied Campus Preset: ${key.toUpperCase()} (${state.config.solarCapacityKw} kW PV).`);
+                showToast(`Loaded ${key} campus preset`);
+                updateDashboard();
+            }
+        }
+
+        function setWeatherPreset(type) {
+            state.weather.hourlyCloud = { am: 0, mid: 0, pm: 0 };
+            if (type === 'clear') state.weather.cloudDropPct = 0;
+            else if (type === 'partly') state.weather.cloudDropPct = 20;
+            else if (type === 'overcast') state.weather.cloudDropPct = 40;
+            else if (type === 'fog') { state.weather.cloudDropPct = 5; state.weather.hourlyCloud = { am: 45, mid: 10, pm: 0 }; }
+
+            document.getElementById('cloud-slider').value = state.weather.cloudDropPct;
+            document.getElementById('cloud-slider-val').textContent = `${state.weather.cloudDropPct}%`;
+            ['am','mid','pm'].forEach(k => {
+                document.getElementById(`hc-${k}`).value = state.weather.hourlyCloud[k];
+                document.getElementById(`hc-${k}-val`).textContent = `${state.weather.hourlyCloud[k]}%`;
+            });
+            addAuditLog(`Weather preset changed to "${type.toUpperCase()}".`);
+            updateDashboard();
+        }
+
+        function onCloudSliderChange(v) {
+            state.weather.cloudDropPct = parseInt(v, 10);
+            document.getElementById('cloud-slider-val').textContent = `${v}%`;
+            updateDashboard();
+        }
+
+        function onHourlyCloudChange(period, v) {
+            state.weather.hourlyCloud[period] = parseInt(v, 10);
+            document.getElementById(`hc-${period}-val`).textContent = `${v}%`;
+            updateDashboard();
+        }
+
+        function toggleHourlyCloudPanel() {
+            document.getElementById('hourly-cloud-panel').classList.toggle('hidden');
+        }
+
+        function toggleSuddenCloudEvent() {
+            state.weather.suddenCloudEvent = !state.weather.suddenCloudEvent;
+            document.getElementById('cloud-event-banner').classList.toggle('hidden', !state.weather.suddenCloudEvent);
+            addAuditLog(state.weather.suddenCloudEvent ? 'Simulated Sudden Midday Cloud Drop (-35% 11:00–14:00).' : 'Cleared Sudden Midday Cloud Event.');
+            updateDashboard();
+        }
+
+        function onStrategyChange(val) {
+            state.optimizer.strategy = val;
+            addAuditLog(`Optimization strategy switched to "${val.toUpperCase()}".`);
+            updateDashboard();
+        }
+
+        function setRiskMode(mode) {
+            state.weather.riskMode = mode;
+            const p50 = document.getElementById('risk-p50');
+            const p10 = document.getElementById('risk-p10');
+            const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+            const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400';
+            p50.className = mode === 'P50' ? activeCls : idleCls;
+            p10.className = mode === 'P10' ? activeCls : idleCls;
+            addAuditLog(`Forecast Risk Mode set to ${mode}.`);
+            updateDashboard();
+        }
+
+        function toggleGlobalAutomation() {
+            state.optimizer.autoEnabled = !state.optimizer.autoEnabled;
+            const btn = document.getElementById('btn-auto-toggle');
+            const knob = document.getElementById('auto-toggle-knob');
+            btn.classList.toggle('bg-emerald-500', state.optimizer.autoEnabled);
+            btn.classList.toggle('bg-slate-300', !state.optimizer.autoEnabled);
+            knob.classList.toggle('translate-x-4', state.optimizer.autoEnabled);
+            knob.classList.toggle('translate-x-0', !state.optimizer.autoEnabled);
+            addAuditLog(`Global Auto-Optimization turned ${state.optimizer.autoEnabled ? 'ON' : 'OFF'}.`);
+            updateDashboard();
+        }
+
+        function setAssetMode(id, mode) {
+            const a = state.assets.find(x => x.id === id);
+            if (!a) return;
+            a.mode = mode;
+            addAuditLog(`${a.name} mode set to ${mode.toUpperCase()}.`);
+            renderAssetCards();
+            updateDashboard();
+        }
+
+        function toggleManualHour(id, hour) {
+            const a = state.assets.find(x => x.id === id);
+            if (!a) return;
+            const idx = a.manualHours.indexOf(hour);
+            if (idx >= 0) a.manualHours.splice(idx, 1);
+            else a.manualHours.push(hour);
+            a.manualHours.sort((x, y) => x - y);
+            renderAssetCards();
+            updateDashboard();
+        }
+
+        function updateAssetKwh(id, val) {
+            const a = state.assets.find(x => x.id === id);
+            if (!a) return;
+            a.dailyKwh = parseInt(val, 10);
+            renderAssetCards();
+            updateDashboard();
+        }
+
+        function updateAssetCapPct(id, val) {
+            const a = state.assets.find(x => x.id === id);
+            if (!a) return;
+            a.powerCapPct = parseInt(val, 10);
+            renderAssetCards();
+            updateDashboard();
+        }
+
+        function deleteAsset(id) {
+            const a = state.assets.find(x => x.id === id);
+            state.assets = state.assets.filter(x => x.id !== id);
+            addAuditLog(`Removed flexible load: ${a ? a.name : id}.`);
+            renderAssetCards();
+            updateDashboard();
+            showToast('Flexible load removed');
+        }
+
+        // Add / Edit Asset Modal
+        function openAssetModal(editId = null) {
+            const modal = document.getElementById('asset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (editId) {
+                const a = state.assets.find(x => x.id === editId);
+                document.getElementById('asset-modal-title').textContent = 'Edit Flexible Load';
+                document.getElementById('af-id').value = a.id;
+                document.getElementById('af-name').value = a.name;
+                document.getElementById('af-color').value = a.color;
+                document.getElementById('af-guardrail').value = a.guardrail;
+                document.getElementById('af-maxkw').value = a.maxPowerKw;
+                document.getElementById('af-kwh').value = a.dailyKwh;
+                document.getElementById('af-win-start').value = a.allowedHours[0] ?? 9;
+                document.getElementById('af-win-end').value = a.allowedHours[a.allowedHours.length - 1] ?? 15;
+                document.getElementById('af-base-start').value = a.baselineHours[0] ?? 17;
+                document.getElementById('af-base-end').value = a.baselineHours[a.baselineHours.length - 1] ?? 20;
+            } else {
+                document.getElementById('asset-modal-title').textContent = 'Add Custom Flexible Load';
+                document.getElementById('asset-form').reset();
+                document.getElementById('af-id').value = '';
+            }
+        }
+
+        function closeAssetModal() {
+            const modal = document.getElementById('asset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function makeRange(start, end) {
+            const arr = [];
+            for (let h = Math.min(start, end); h <= Math.max(start, end); h++) arr.push(h);
+            return arr;
+        }
+
+        function saveAssetFromModal(e) {
+            e.preventDefault();
+            const id = document.getElementById('af-id').value || `custom_${Date.now()}`;
+            const allowed = makeRange(parseInt(document.getElementById('af-win-start').value, 10), parseInt(document.getElementById('af-win-end').value, 10));
+            const baseline = makeRange(parseInt(document.getElementById('af-base-start').value, 10), parseInt(document.getElementById('af-base-end').value, 10));
+            const existing = state.assets.find(x => x.id === id);
+
+            const payload = {
+                id,
+                name: document.getElementById('af-name').value.trim(),
+                color: document.getElementById('af-color').value,
+                guardrail: document.getElementById('af-guardrail').value.trim() || 'Custom Operational Constraint',
+                maxPowerKw: parseInt(document.getElementById('af-maxkw').value, 10),
+                dailyKwh: parseInt(document.getElementById('af-kwh').value, 10),
+                allowedHours: allowed,
+                baselineHours: baseline,
+                mode: existing ? existing.mode : 'auto',
+                manualHours: existing ? existing.manualHours : [...allowed],
+                powerCapPct: existing ? existing.powerCapPct : 100
+            };
+
+            if (existing) {
+                Object.assign(existing, payload);
+                addAuditLog(`Updated flexible load: ${payload.name}.`);
+            } else {
+                state.assets.push(payload);
+                addAuditLog(`Added custom flexible load: ${payload.name} (${payload.dailyKwh} kWh).`);
+            }
+            closeAssetModal();
+            renderAssetCards();
+            updateDashboard();
+            showToast('Flexible load saved');
+        }
+
+        // Campus Setup Drawer
+        function openSetupDrawer() {
+            syncDrawerFromState();
+            document.getElementById('setup-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('setup-drawer').classList.remove('translate-x-full');
+        }
+
+        function closeSetupDrawer() {
+            document.getElementById('setup-drawer-backdrop').classList.add('hidden');
+            document.getElementById('setup-drawer').classList.add('translate-x-full');
+        }
+
+        function syncDrawerFromState() {
+            const c = state.config;
+            document.getElementById('cfg-pv').value = c.solarCapacityKw;
+            document.getElementById('cfg-pv-val').textContent = `${c.solarCapacityKw.toLocaleString()} kW`;
+            document.getElementById('cfg-peak').value = c.basePeakDemandKw;
+            document.getElementById('cfg-peak-val').textContent = `${c.basePeakDemandKw.toLocaleString()} kW`;
+            document.getElementById('cfg-season').value = c.season;
+            document.getElementById('cfg-bess-on').checked = c.bessEnabled;
+            document.getElementById('cfg-bess-kwh').value = c.bessKwh;
+            document.getElementById('cfg-bess-kw').value = c.bessKw;
+            document.getElementById('bess-fields').className = `grid grid-cols-2 gap-3 transition-opacity ${c.bessEnabled ? '' : 'opacity-50 pointer-events-none'}`;
+            document.getElementById('cfg-currency').value = c.currency;
+            document.getElementById('cfg-carbon').value = c.carbonIntensity;
+            document.getElementById('cfg-rate-off').value = c.rateOffPeak;
+            document.getElementById('cfg-rate-peak').value = c.ratePeak;
+            document.getElementById('cfg-peak-start').value = c.peakStart;
+            document.getElementById('cfg-peak-end').value = c.peakEnd;
+            document.getElementById('cfg-rate-export').value = c.rateExport;
+            document.getElementById('cfg-demand-charge').value = c.demandCharge;
+        }
+
+        function updateConfigFromDrawer() {
+            const c = state.config;
+            c.solarCapacityKw = parseInt(document.getElementById('cfg-pv').value, 10) || 500;
+            c.basePeakDemandKw = parseInt(document.getElementById('cfg-peak').value, 10) || 1200;
+            c.season = document.getElementById('cfg-season').value;
+            c.bessEnabled = document.getElementById('cfg-bess-on').checked;
+            c.bessKwh = parseInt(document.getElementById('cfg-bess-kwh').value, 10) || 400;
+            c.bessKw = parseInt(document.getElementById('cfg-bess-kw').value, 10) || 150;
+            c.currency = document.getElementById('cfg-currency').value;
+            c.carbonIntensity = parseFloat(document.getElementById('cfg-carbon').value) || 0.42;
+            c.rateOffPeak = parseFloat(document.getElementById('cfg-rate-off').value) || 0.09;
+            c.ratePeak = parseFloat(document.getElementById('cfg-rate-peak').value) || 0.24;
+            c.peakStart = parseInt(document.getElementById('cfg-peak-start').value, 10);
+            c.peakEnd = parseInt(document.getElementById('cfg-peak-end').value, 10);
+            c.rateExport = parseFloat(document.getElementById('cfg-rate-export').value) || 0.05;
+            c.demandCharge = parseFloat(document.getElementById('cfg-demand-charge').value) || 15;
+
+            document.getElementById('header-preset-select').value = 'custom';
+            syncDrawerFromState();
+            updateDashboard();
+        }
+
+        // Scenario Snapshot Comparison
+        function togglePinSnapshot() {
+            const btnText = document.getElementById('btn-pin-text');
+            if (state.pinnedSnapshot) {
+                state.pinnedSnapshot = null;
+                btnText.textContent = 'Pin Snapshot';
+                showToast('Pinned baseline snapshot cleared');
+            } else {
+                state.pinnedSnapshot = { ...lastSim.kpis };
+                btnText.textContent = 'Clear Snapshot';
+                addAuditLog('Pinned current scenario KPIs as baseline comparison snapshot.');
+                showToast('Scenario snapshot pinned — adjust weather or loads to compare');
+            }
+            renderKPIs(lastSim.kpis);
+        }
+
+        // JSON Export / Import
+        function exportConfigJSON() {
+            const blob = new Blob([JSON.stringify({ config: state.config, assets: state.assets }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'campus_solar_config.json'; a.click();
+            URL.revokeObjectURL(url);
+            showToast('Configuration exported to JSON');
+        }
+
+        function importConfigJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.config) Object.assign(state.config, data.config);
+                    if (Array.isArray(data.assets)) state.assets = data.assets;
+                    syncDrawerFromState();
+                    renderAssetCards();
+                    updateDashboard();
+                    addAuditLog(`Imported campus configuration from ${file.name}.`);
+                    showToast('Configuration restored from JSON');
+                } catch {
+                    showToast('Invalid JSON configuration file');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Print Executive Report
+        function openPrintReport() {
+            const k = lastSim.kpis;
+            const c = state.config;
+            document.getElementById('print-meta').textContent = `Generated ${new Date().toLocaleString()} • ${c.solarCapacityKw} kW PV • ${c.basePeakDemandKw} kW Peak • Strategy: ${state.optimizer.strategy.toUpperCase()} • Cloud Drop: ${state.weather.cloudDropPct}%`;
+            document.getElementById('print-report-body').innerHTML = `
+                <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div><span class="text-slate-500 block">Predicted Solar</span><strong class="text-base">${k.totalSolarKwh.toLocaleString()} kWh</strong></div>
+                    <div><span class="text-slate-500 block">Daily Cost Saved</span><strong class="text-base text-emerald-700">${c.currency}${k.dailyCostSaved.toLocaleString()}</strong></div>
+                    <div><span class="text-slate-500 block">Peak Shaved</span><strong class="text-base text-violet-700">${k.peakShavedKw} kW</strong></div>
+                    <div><span class="text-slate-500 block">Solar Self-Use</span><strong>${k.solarSelfUsePct}%</strong></div>
+                    <div><span class="text-slate-500 block">Flexible Load Shifted</span><strong>${k.totalShiftedKwh.toLocaleString()} kWh</strong></div>
+                    <div><span class="text-slate-500 block">Avoided Scope 2 CO₂</span><strong>${k.avoidedCo2Kg} kg</strong></div>
+                </div>
+                <div>
+                    <h3 class="font-bold mb-2">Asset Dispatch Summary</h3>
+                    <ul class="space-y-1.5 list-disc pl-5">
+                        ${state.assets.map(a => `<li><strong>${a.name}</strong> (${a.mode.toUpperCase()}): ${lastSim.assetSummaries[a.id].note}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            const m = document.getElementById('print-report-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closePrintReport() {
+            const m = document.getElementById('print-report-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        // Tabs, Audit Log, Theme & CSV
+        function switchTab(name) {
+            ['recommendations', 'hourly', 'audit'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const pnl = document.getElementById(`tab-panel-${t}`);
+                const active = t === name;
+                btn.classList.toggle('border-slate-900', active);
+                btn.classList.toggle('dark:border-white', active);
+                btn.classList.toggle('text-slate-900', active);
+                btn.classList.toggle('dark:text-white', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-slate-500', !active);
+                pnl.classList.toggle('hidden', !active);
+            });
+        }
+
+        function addAuditLog(msg) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            state.auditLog.unshift({ time, msg });
+            document.getElementById('audit-count').textContent = state.auditLog.length;
+            document.getElementById('audit-log-list').innerHTML = state.auditLog.map(e =>
+                `<li class="px-4 py-2 flex gap-3"><span class="font-mono text-slate-400 shrink-0">${e.time}</span><span>${e.msg}</span></li>`
+            ).join('');
+        }
+
+        function clearAuditLog() {
+            state.auditLog = [];
+            document.getElementById('audit-count').textContent = '0';
+            document.getElementById('audit-log-list').innerHTML = '<li class="px-4 py-6 text-center text-slate-400">No actions recorded.</li>';
+        }
+
+        function exportCSV() {
+            const headers = ['Hour', 'Clear Solar (kW)', 'Adjusted Solar (kW)', 'Base Demand (kW)', 'Optimized Demand (kW)', 'Net Grid (kW)', 'Est Cost'];
+            const rows = HOURS.map((h, i) => [h, lastSim.clearSkySolar[i], lastSim.adjustedSolar[i], lastSim.baseInflexible[i], lastSim.optimizedDemand[i], lastSim.optimizedNetGrid[i], lastSim.hourlyCosts[i].toFixed(2)]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'campus_solar_schedule_pro.csv'; a.click();
+            URL.revokeObjectURL(url);
+            showToast('24-hour CSV report exported');
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            updateDashboard();
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            document.getElementById('toast-text').textContent = msg;
+            c.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => c.classList.add('opacity-0', 'translate-y-2'), 3000);
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            addAuditLog('Campus Solar & Flexible Load Scheduler Pro initialized.');
+            renderAssetCards();
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
